@@ -11,30 +11,30 @@ export interface Message {
 }
 
 export function tipMessage(tip: Tip, phrase: Phrase): Message {
-  const stressed = phrase.syllables[phrase.stressedSyllable].label;
+  const target = phrase.syllables[phrase.peakSyllable].label;
   const falls = phrase.finalDirection === 'fall';
   switch (tip.kind) {
     case 'peak': {
       const heard = phrase.syllables[tip.heardOn].label;
       return {
-        title: `Make “${stressed}” the highest point`,
-        body: `Your voice was highest on “${heard}”. Keep “${heard}” lower, then jump up on “${stressed}”.`,
+        title: `Make “${target}” the highest point`,
+        body: `Your voice was highest on “${heard}”. Keep “${heard}” lower, then jump up on “${target}”.`,
       };
     }
     case 'direction':
       return falls
         ? {
             title: 'Let your voice fall at the end',
-            body: `Your ending did not go down enough, so it can sound like a question. After “${stressed}”, slide down to a low note.`,
+            body: `Your ending did not go down enough, so it can sound like a question. After “${target}”, slide down to a low note.`,
           }
         : {
             title: 'Let your voice rise at the end',
-            body: `Your ending did not go up enough. After “${stressed}”, slide up to a high note.`,
+            body: `Your ending did not go up enough. After “${target}”, slide up to a high note.`,
           };
     case 'range':
       return {
         title: 'Move your voice up and down more',
-        body: `Your pitch stayed almost level. Go clearly higher on “${stressed}”, then ${falls ? 'come down low' : 'keep rising'}.`,
+        body: `Your pitch stayed almost level. Go clearly higher on “${target}”, then ${falls ? 'come down low' : 'keep rising'}.`,
       };
     case 'good':
       return {
@@ -83,10 +83,10 @@ export const micMessage: Record<MicProblem, Message> = {
 };
 
 export function mismatchMessage(tip: Tip, phrase: Phrase): string {
-  const stressed = phrase.syllables[phrase.stressedSyllable].label;
+  const target = phrase.syllables[phrase.peakSyllable].label;
   const found =
     tip.kind === 'peak'
-      ? `is highest on “${phrase.syllables[tip.heardOn].label}”, but phrase.json marks “${stressed}”`
+      ? `is highest on “${phrase.syllables[tip.heardOn].label}”, but phrase.json marks “${target}”`
       : tip.kind === 'direction'
         ? `does not clearly ${phrase.finalDirection} at the end, but phrase.json says it should`
         : 'is almost flat';

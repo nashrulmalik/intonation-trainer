@@ -9,8 +9,8 @@ export type Direction = 'fall' | 'rise';
 
 export interface Phrase {
   text: string;
-  /** Index into `syllables`, counting from 0. */
-  stressedSyllable: number;
+  /** The syllable that should be highest in pitch. Index into `syllables`, from 0. */
+  peakSyllable: number;
   finalDirection: Direction;
   syllables: Syllable[];
 }

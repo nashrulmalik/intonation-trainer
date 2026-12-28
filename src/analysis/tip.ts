@@ -7,9 +7,9 @@ import type { Contour, Phrase } from './types';
  * Each problem's severity is scaled so that 1 means "just worth mentioning".
  */
 export const THRESHOLDS = {
-  /** Another syllable must be this much higher than the stressed one. */
+  /** Another syllable must be this much higher than the marked one. */
   peakMargin: 1.5,
-  /** The peak may spill this far past the stressed syllable, as it does in real speech. */
+  /** The peak may spill this far past the marked syllable, as it does in real speech. */
   peakToleranceSeconds: 0.05,
   /** The ending must move at least this far in the right direction... */
   finalMove: 1.5,
@@ -49,7 +49,7 @@ const between = (contour: Contour, from: number, to: number) =>
   voicedValues(contour.slice(Math.max(0, Math.round(from / HOP_SECONDS)), Math.round(to / HOP_SECONDS)));
 
 export function directionSeverity(contour: Contour, phrase: Phrase): number {
-  const from = phrase.syllables[phrase.stressedSyllable].start;
+  const from = phrase.syllables[phrase.peakSyllable].start;
   const ending = between(contour, from, Infinity);
   if (ending.length < TAIL_FRAMES + HELD_FRAMES) return 0; // Too little to judge fairly.
 
@@ -64,27 +64,27 @@ export function directionSeverity(contour: Contour, phrase: Phrase): number {
 }
 
 function findPeak(contour: Contour, phrase: Phrase, directionIsWrong: boolean) {
-  const { syllables, stressedSyllable } = phrase;
-  const stressed = syllables[stressedSyllable];
-  const zoneStart = stressed.start - THRESHOLDS.peakToleranceSeconds;
-  const zoneEnd = stressed.end + THRESHOLDS.peakToleranceSeconds;
-  const stressedLevel = heldHigh(between(contour, zoneStart, zoneEnd));
-  if (stressedLevel === undefined) return null;
+  const { syllables, peakSyllable } = phrase;
+  const marked = syllables[peakSyllable];
+  const zoneStart = marked.start - THRESHOLDS.peakToleranceSeconds;
+  const zoneEnd = marked.end + THRESHOLDS.peakToleranceSeconds;
+  const markedLevel = heldHigh(between(contour, zoneStart, zoneEnd));
+  if (markedLevel === undefined) return null;
 
   // A rising ending makes the last syllable the highest. That is about the ending, not stress.
   const skipLast = phrase.finalDirection === 'rise' || directionIsWrong;
   let highest: { syllable: number; level: number } | null = null;
   syllables.forEach(({ start, end }, i) => {
-    if (i === stressedSyllable || (skipLast && i === syllables.length - 1)) return;
+    if (i === peakSyllable || (skipLast && i === syllables.length - 1)) return;
     const values =
-      i < stressedSyllable
+      i < peakSyllable
         ? between(contour, start, Math.min(end, zoneStart))
         : between(contour, Math.max(start, zoneEnd), end);
     const level = heldHigh(values);
     if (level !== undefined && (!highest || level > highest.level)) highest = { syllable: i, level };
   });
   const rival = highest as { syllable: number; level: number } | null;
-  return rival && { heardOn: rival.syllable, severity: (rival.level - stressedLevel) / THRESHOLDS.peakMargin };
+  return rival && { heardOn: rival.syllable, severity: (rival.level - markedLevel) / THRESHOLDS.peakMargin };
 }
 
 /** Picks the one biggest problem. Both curves must be on the reference's timeline. */
@@ -100,7 +100,7 @@ export function chooseTip(reference: Contour, learner: Contour, phrase: Phrase):
     { severity: direction, tip: { kind: 'direction' } },
     { severity: range < needed ? needed / range : 0, tip: { kind: 'range' } },
   ];
-  // Listed first, so the stressed syllable wins a tie.
+  // Listed first, so the marked syllable wins a tie.
   if (peak) problems.unshift({ severity: peak.severity, tip: { kind: 'peak', heardOn: peak.heardOn } });
 
   const worst = problems.reduce((a, b) => (b.severity > a.severity ? b : a));

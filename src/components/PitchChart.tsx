@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function PitchChart({ phrase, reference, learner }: Props) {
-  const { syllables, stressedSyllable } = phrase;
+  const { syllables, peakSyllable } = phrase;
   const startTime = syllables[0].start;
   const endTime = syllables[syllables.length - 1].end;
   const x = (seconds: number) =>
@@ -44,7 +44,7 @@ export function PitchChart({ phrase, reference, learner }: Props) {
       })
       .join('');
 
-  const stressed = syllables[stressedSyllable];
+  const stressed = syllables[peakSyllable];
 
   return (
     <figure className="chart">
@@ -84,7 +84,7 @@ export function PitchChart({ phrase, reference, learner }: Props) {
               <line className="grid" x1={x(s.start)} x2={x(s.start)} y1={PLOT.top} y2={PLOT.bottom} />
             )}
             <text
-              className={i === stressedSyllable ? 'syllable stressed' : 'syllable'}
+              className={i === peakSyllable ? 'syllable stressed' : 'syllable'}
               x={(x(s.start) + x(s.end)) / 2}
               y={PLOT.bottom + 20}
             >
@@ -93,7 +93,7 @@ export function PitchChart({ phrase, reference, learner }: Props) {
           </g>
         ))}
         <text className="stress-note" x={(x(stressed.start) + x(stressed.end)) / 2} y={PLOT.bottom + 34}>
-          main stress
+          highest
         </text>
         <line className="axis" x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom} />
         <text className="axis-label" x={PLOT.left} y={14}>↑ higher pitch</text>
@@ -142,7 +142,7 @@ function LevelTable({ phrase, reference, learner }: Props) {
         <tbody>
           {phrase.syllables.map((s, i) => (
             <tr key={i}>
-              <th scope="row">{s.label}{i === phrase.stressedSyllable && ' (main stress)'}</th>
+              <th scope="row">{s.label}{i === phrase.peakSyllable && ' (should be highest)'}</th>
               <td>{describe(referenceLevels[i])}</td>
               {learnerLevels && <td>{describe(learnerLevels[i])}</td>}
             </tr>

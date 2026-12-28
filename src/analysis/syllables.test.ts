@@ -4,7 +4,7 @@ import { syllableLevels } from './syllables';
 it('gives one typical level per syllable, and null for unvoiced ones', () => {
   const phrase = {
     text: 'x',
-    stressedSyllable: 0,
+    peakSyllable: 0,
     finalDirection: 'fall' as const,
     syllables: [
       { label: 'a', start: 0, end: 0.03 },

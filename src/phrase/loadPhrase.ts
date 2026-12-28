@@ -6,7 +6,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** Validates the hand-edited phrase file. Throws an error that says what to fix. */
 export function parsePhrase(data: unknown): Phrase {
   if (!isObject(data)) throw new Error('The file must contain one JSON object.');
-  const { text, stressedSyllable, finalDirection, syllables } = data;
+  const { text, peakSyllable, finalDirection, syllables } = data;
 
   if (typeof text !== 'string' || !text.trim()) throw new Error('"text" must be a non-empty string.');
   if (finalDirection !== 'fall' && finalDirection !== 'rise') {
@@ -37,14 +37,14 @@ export function parsePhrase(data: unknown): Phrase {
   });
 
   if (
-    !Number.isInteger(stressedSyllable) ||
-    (stressedSyllable as number) < 0 ||
-    (stressedSyllable as number) >= parsed.length
+    !Number.isInteger(peakSyllable) ||
+    (peakSyllable as number) < 0 ||
+    (peakSyllable as number) >= parsed.length
   ) {
-    throw new Error(`"stressedSyllable" must be a whole number from 0 to ${parsed.length - 1}.`);
+    throw new Error(`"peakSyllable" must be a whole number from 0 to ${parsed.length - 1}.`);
   }
 
-  return { text, stressedSyllable: stressedSyllable as number, finalDirection, syllables: parsed };
+  return { text, peakSyllable: peakSyllable as number, finalDirection, syllables: parsed };
 }
 
 export async function loadPhrase(url: string): Promise<Phrase> {

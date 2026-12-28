@@ -1,14 +1,17 @@
 {
-  "text": "another healthy dinner",
-  "stressedSyllable": 5,
+  "text": "It was a curious coincidence",
+  "peakSyllable": 3,
   "finalDirection": "fall",
   "syllables": [
-    { "label": "a", "start": 0.0, "end": 0.08 },
-    { "label": "NOTH", "start": 0.08, "end": 0.27 },
-    { "label": "er", "start": 0.27, "end": 0.4 },
-    { "label": "HEALTH", "start": 0.4, "end": 0.7 },
-    { "label": "y", "start": 0.7, "end": 0.84 },
-    { "label": "DIN", "start": 0.84, "end": 1.08 },
-    { "label": "ner", "start": 1.08, "end": 1.35 }
+    { "label": "It", "start": 0.112, "end": 0.252 },
+    { "label": "was", "start": 0.252, "end": 0.492 },
+    { "label": "a", "start": 0.492, "end": 0.542 },
+    { "label": "CUR", "start": 0.542, "end": 0.852 },
+    { "label": "i", "start": 0.852, "end": 0.962 },
+    { "label": "ous", "start": 0.962, "end": 1.142 },
+    { "label": "co", "start": 1.142, "end": 1.382 },
+    { "label": "in", "start": 1.382, "end": 1.512 },
+    { "label": "ci", "start": 1.512, "end": 1.652 },
+    { "label": "dence", "start": 1.652, "end": 2.182 }
   ]
 }

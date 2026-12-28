@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import phraseFile from '../../public/phrase.json';
-import { parsePhrase } from '../phrase/loadPhrase';
 import { analyzeAttempt, analyzeReference } from './analyze';
 import { fakePhrase, join, noise, silence, tone } from './testSignals';
 import type { Clip, Phrase } from './types';
@@ -9,10 +7,15 @@ import type { Clip, Phrase } from './types';
 const GOOD = [0, 1, 1, 1, 1, 5, 2, -5];
 
 const { clip: referenceClip, bounds } = fakePhrase({ pitch: GOOD });
-const shipped = parsePhrase(phraseFile);
 const phrase: Phrase = {
-  ...shipped,
-  syllables: shipped.syllables.map((s, i) => ({ ...s, start: bounds[i], end: bounds[i + 1] })),
+  text: 'another healthy dinner',
+  peakSyllable: 5,
+  finalDirection: 'fall',
+  syllables: ['a', 'NOTH', 'er', 'HEALTH', 'y', 'DIN', 'ner'].map((label, i) => ({
+    label,
+    start: bounds[i],
+    end: bounds[i + 1],
+  })),
 };
 const reference = analyzeReference(referenceClip, phrase)!;
 

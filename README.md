@@ -14,12 +14,17 @@ npm run dev
 
 Run the tests with `npm test`. The microphone works only on `localhost` or over HTTPS.
 
-## Files you supply or edit
+## The phrase
 
-- `public/audio/reference.wav`: the reference clip. The app says so if it is missing.
+- `public/audio/reference.wav`: the reference clip, "It was a curious coincidence", read by speaker
+  `clb` of the [CMU ARCTIC](http://www.festvox.org/cmu_arctic/) database. It is free for any use;
+  keep `public/audio/LICENSE.txt` next to it.
 - `public/phrase.json`: the text and the timing of each syllable, in seconds from the start of
-  the clip. **The timings in the repository are placeholders**: measure your own clip, for example
-  in Praat or Audacity. `stressedSyllable` counts from 0. `finalDirection` is `"fall"` or `"rise"`.
+  the clip, taken from the ARCTIC phone labels. `peakSyllable` is the syllable that should be
+  highest, counting from 0. `finalDirection` is `"fall"` or `"rise"`.
+
+To use another phrase, replace both files. Pick one where the highest pitch is clearly on one
+syllable. In neutral American statements that is often the first strong accent, not the last word.
 
 If the clip and `phrase.json` disagree, for example because the highest pitch is on another
 syllable, the page shows a setup note.
@@ -33,7 +38,7 @@ syllable, the page shows a setup note.
 2. `align.ts`: DTW on speech sounds (MFCCs), not on pitch. Aligning on pitch would stretch a
    peak on the wrong syllable until it matched, hiding the mistake.
 3. `tip.ts`: choose the biggest problem. All limits are in `THRESHOLDS`. They are first guesses,
-   checked only with synthetic sounds, and need tuning with real learners.
+   checked with synthetic sounds and four native recordings, and need tuning with real learners.
 
 ## Deployment
 

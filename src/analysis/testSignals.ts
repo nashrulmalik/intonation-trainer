@@ -10,8 +10,8 @@ export interface ToneOptions {
   seconds: number;
   hz: number | Curve;
   level?: number | Curve;
-  /** Relative strength of each harmonic. Changing this over time changes the "vowel". */
-  harmonics?: (seconds: number) => number[];
+  /** Strength of each harmonic for the current pitch. This is what makes a "vowel". */
+  harmonics?: (hz: number) => number[];
 }
 
 export function tone({ seconds, hz, level = 0.3, harmonics = () => [1, 0.5, 0.25] }: ToneOptions): Clip {
@@ -21,8 +21,9 @@ export function tone({ seconds, hz, level = 0.3, harmonics = () => [1, 0.5, 0.25
   let phase = 0;
   for (let i = 0; i < samples.length; i++) {
     const t = i / SAMPLE_RATE;
-    phase += (2 * Math.PI * pitch(t)) / SAMPLE_RATE;
-    const parts = harmonics(t);
+    const f0 = pitch(t);
+    phase += (2 * Math.PI * f0) / SAMPLE_RATE;
+    const parts = harmonics(f0);
     let sum = 0;
     parts.forEach((a, h) => (sum += a * Math.sin(phase * (h + 1))));
     samples[i] = loudness(t) * sum;
@@ -59,4 +60,52 @@ export function join(...clips: Clip[]): Clip {
     offset += clip.samples.length;
   }
   return { samples, sampleRate: SAMPLE_RATE };
+}
+
+/** Harmonics shaped by two resonances, as in a real vowel, whatever the pitch. */
+export const vowel =
+  (f1: number, f2: number) =>
+  (hz: number): number[] =>
+    Array.from({ length: Math.floor(4000 / hz) }, (_, h) => {
+      const f = (h + 1) * hz;
+      return 0.05 + Math.exp(-(((f - f1) / 150) ** 2)) + 0.6 * Math.exp(-(((f - f2) / 250) ** 2));
+    });
+
+/** Seven different sounds standing in for the syllables of "another healthy dinner". */
+const SYLLABLES = [
+  { seconds: 0.1, sound: vowel(500, 1500) },
+  { seconds: 0.2, sound: vowel(750, 1100) },
+  { seconds: 0.12, sound: vowel(480, 1350) },
+  { seconds: 0.25, sound: vowel(600, 1900) },
+  { seconds: 0.13, sound: vowel(300, 2300) },
+  { seconds: 0.25, sound: vowel(420, 2000) },
+  { seconds: 0.25, sound: vowel(470, 1300) },
+];
+
+/**
+ * A stand-in for the whole phrase. `pitch` gives semitones at the start of each
+ * syllable plus one final value (8 numbers); `stretch` lengthens each syllable.
+ */
+export function fakePhrase({
+  pitch,
+  baseHz = 130,
+  stretch = () => 1,
+}: {
+  pitch: number[];
+  baseHz?: number;
+  stretch?: (syllable: number) => number;
+}): { clip: Clip; bounds: number[] } {
+  const bounds = [0];
+  const clips = SYLLABLES.map(({ seconds, sound }, i) => {
+    const length = seconds * stretch(i);
+    bounds.push(bounds[i] + length);
+    const hz = (st: number) => baseHz * 2 ** (st / 12);
+    return tone({
+      seconds: length,
+      hz: glide(hz(pitch[i]), hz(pitch[i + 1]), length),
+      level: (t) => 0.15 * Math.min(1, t / 0.01, (length - t) / 0.01),
+      harmonics: sound,
+    });
+  });
+  return { clip: join(...clips), bounds };
 }

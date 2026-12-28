@@ -1,5 +1,6 @@
 import { PitchDetector } from 'pitchy';
 import { frameCount, readFrame, rms } from './frames';
+import { lowPass } from './lowPass';
 import { fixOctaveJumps } from './octave';
 import { median, toSemitones } from './semitones';
 import type { Clip, Contour } from './types';
@@ -7,9 +8,15 @@ import type { Clip, Contour } from './types';
 export const PITCH = {
   minHz: 70,
   maxHz: 500,
-  windowSeconds: 0.05,
+  /** Short, so that pitch barely moves within one window even in a quick accent. */
+  windowSeconds: 0.03,
+  /**
+   * High harmonics blur first when pitch moves quickly, which lowers clarity on exactly
+   * the rises and falls we care about. Removing them keeps those frames.
+   */
+  lowPassHz: 600,
   /** pitchy's 0..1 confidence. Frames below this are treated as unvoiced. */
-  minClarity: 0.85,
+  minClarity: 0.75,
   /** Frames quieter than this share of the clip's loudest frame are ignored. */
   minRelativeLevel: 0.05,
   /** Absolute floor, so that a silent clip's background noise is never analysed. */
@@ -20,7 +27,8 @@ export const PITCH = {
 } as const;
 
 /** Raw pitch per frame in Hz, with unclear, quiet and out-of-range frames dropped. */
-export function detectPitch(clip: Clip): Contour {
+export function detectPitch(input: Clip): Contour {
+  const clip = lowPass(input, PITCH.lowPassHz);
   const window = new Float32Array(Math.round(clip.sampleRate * PITCH.windowSeconds));
   const detector = PitchDetector.forFloat32Array(window.length);
   const frames = Array.from({ length: frameCount(clip) }, (_, i) => {

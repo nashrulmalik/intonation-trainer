@@ -63,9 +63,9 @@ describe('alignment by speech sound', () => {
     const user = fakePhrase({ pitch: PEAK_ON_HEALTH, baseHz: 210, stretch: () => 1.4 });
     const { warped } = warpOnto(reference.clip, user.clip);
     const peak = warped.reduce<number>((best, v, i) => ((v ?? -99) > (warped[best] ?? -99) ? i : best), 0);
-    // HEALTH begins at 0.42 s in the reference; DIN not until 0.80 s.
-    expect(peak / 100).toBeGreaterThan(0.36);
-    expect(peak / 100).toBeLessThan(0.5);
+    // HEALTH runs from 0.42 to 0.67 s in the reference; DIN starts at 0.80 s.
+    expect(peak / 100).toBeGreaterThan(0.45);
+    expect(peak / 100).toBeLessThan(0.65);
   });
 });
 

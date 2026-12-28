@@ -62,13 +62,14 @@ export function join(...clips: Clip[]): Clip {
   return { samples, sampleRate: SAMPLE_RATE };
 }
 
-/** Harmonics shaped by two resonances, as in a real vowel, whatever the pitch. */
+/** Two resonances over a strong low end, as in a real vowel, whatever the pitch. */
 export const vowel =
   (f1: number, f2: number) =>
   (hz: number): number[] =>
     Array.from({ length: Math.floor(4000 / hz) }, (_, h) => {
       const f = (h + 1) * hz;
-      return 0.05 + Math.exp(-(((f - f1) / 150) ** 2)) + 0.6 * Math.exp(-(((f - f2) / 250) ** 2));
+      const voice = 0.05 + 0.35 * Math.exp(-f / 300);
+      return voice + Math.exp(-(((f - f1) / 150) ** 2)) + 0.6 * Math.exp(-(((f - f2) / 250) ** 2));
     });
 
 /** Seven different sounds standing in for the syllables of "another healthy dinner". */
@@ -83,8 +84,8 @@ const SYLLABLES = [
 ];
 
 /**
- * A stand-in for the whole phrase. `pitch` gives semitones at the start of each
- * syllable plus one final value (8 numbers); `stretch` lengthens each syllable.
+ * A stand-in for the whole phrase. `pitch` gives semitones at the middle of each
+ * syllable plus one value for the very end (8 numbers); `stretch` lengthens each syllable.
  */
 export function fakePhrase({
   pitch,
@@ -96,13 +97,23 @@ export function fakePhrase({
   stretch?: (syllable: number) => number;
 }): { clip: Clip; bounds: number[] } {
   const bounds = [0];
-  const clips = SYLLABLES.map(({ seconds, sound }, i) => {
-    const length = seconds * stretch(i);
-    bounds.push(bounds[i] + length);
-    const hz = (st: number) => baseHz * 2 ** (st / 12);
+  SYLLABLES.forEach(({ seconds }, i) => bounds.push(bounds[i] + seconds * stretch(i)));
+  const points = SYLLABLES.map((_, i) => (bounds[i] + bounds[i + 1]) / 2).concat(bounds[7]);
+
+  const hzAt = (t: number) => {
+    const next = points.findIndex((p) => p >= t);
+    if (next === 0) return baseHz * 2 ** (pitch[0] / 12);
+    const i = next < 0 ? points.length - 1 : next;
+    const share = (t - points[i - 1]) / (points[i] - points[i - 1]);
+    const semitones = pitch[i - 1] + (pitch[i] - pitch[i - 1]) * Math.min(1, share);
+    return baseHz * 2 ** (semitones / 12);
+  };
+
+  const clips = SYLLABLES.map(({ sound }, i) => {
+    const length = bounds[i + 1] - bounds[i];
     return tone({
       seconds: length,
-      hz: glide(hz(pitch[i]), hz(pitch[i + 1]), length),
+      hz: (t) => hzAt(bounds[i] + t),
       level: (t) => 0.15 * Math.min(1, t / 0.01, (length - t) / 0.01),
       harmonics: sound,
     });

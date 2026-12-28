@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { detectPitch, dropShortRuns, extractPitch, smooth, voicedRuns } from './pitch';
 import { fixOctaveJumps } from './octave';
 import { median, toSemitones, voicedValues } from './semitones';
-import { glide, join, noise, silence, tone } from './testSignals';
+import { glide, join, noise, silence, tone, vowel } from './testSignals';
 
 const firstAndLast = (values: number[]) => [values[2], values[values.length - 3]];
 
@@ -27,6 +27,16 @@ describe('extractPitch', () => {
     );
     expect(last - first).toBeLessThan(-10.5);
     expect(last - first).toBeGreaterThan(-12.5);
+  });
+
+  it.each([110, 200])('keeps fast movements in a voice around %i Hz', (hz) => {
+    // 7 semitones up and back down, each in 150 ms: a about as fast as a voice can move.
+    const peak = 1.5 * hz;
+    const up = tone({ seconds: 0.15, hz: glide(hz, peak, 0.15), harmonics: vowel(600, 1900) });
+    const down = tone({ seconds: 0.15, hz: glide(peak, hz, 0.15), harmonics: vowel(600, 1900) });
+    const voiced = voicedValues(extractPitch(join(up, down)));
+    expect(voiced.length).toBeGreaterThanOrEqual(24);
+    expect(Math.max(...voiced) - Math.min(...voiced)).toBeGreaterThan(5);
   });
 
   it('gives low and high voices the same curve', () => {

@@ -33,6 +33,8 @@ const problemFor = (error: unknown): MicProblem => {
       return 'denied';
     case 'NotFoundError':
       return 'notFound';
+    case 'NotSupportedError':
+      return 'unsupported';
     case 'NotReadableError':
     case 'AbortError':
       return 'busy';

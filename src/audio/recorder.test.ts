@@ -18,6 +18,7 @@ describe('startRecording failures', () => {
     ['NotAllowedError', 'denied'],
     ['NotFoundError', 'notFound'],
     ['NotReadableError', 'busy'],
+    ['NotSupportedError', 'unsupported'],
     ['OverconstrainedError', 'failed'],
   ])('%s becomes "%s"', async (name, problem) => {
     vi.stubGlobal('MediaRecorder', class {});

@@ -1,0 +1,22 @@
+export interface Syllable {
+  label: string;
+  /** Seconds from the start of the reference clip. */
+  start: number;
+  end: number;
+}
+
+export type Direction = 'fall' | 'rise';
+
+export interface Phrase {
+  text: string;
+  /** Index into `syllables`, counting from 0. */
+  stressedSyllable: number;
+  finalDirection: Direction;
+  syllables: Syllable[];
+}
+
+/** Mono audio samples in the range -1..1. */
+export interface Clip {
+  samples: Float32Array;
+  sampleRate: number;
+}

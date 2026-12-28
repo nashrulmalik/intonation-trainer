@@ -1,0 +1,14 @@
+{
+  "text": "another healthy dinner",
+  "stressedSyllable": 5,
+  "finalDirection": "fall",
+  "syllables": [
+    { "label": "a", "start": 0.0, "end": 0.08 },
+    { "label": "NOTH", "start": 0.08, "end": 0.27 },
+    { "label": "er", "start": 0.27, "end": 0.4 },
+    { "label": "HEALTH", "start": 0.4, "end": 0.7 },
+    { "label": "y", "start": 0.7, "end": 0.84 },
+    { "label": "DIN", "start": 0.84, "end": 1.08 },
+    { "label": "ner", "start": 1.08, "end": 1.35 }
+  ]
+}

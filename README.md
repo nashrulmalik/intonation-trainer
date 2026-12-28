@@ -34,3 +34,8 @@ syllable, the page shows a setup note.
    peak on the wrong syllable until it matched, hiding the mistake.
 3. `tip.ts`: choose the biggest problem. All limits are in `THRESHOLDS`. They are first guesses,
    checked only with synthetic sounds, and need tuning with real learners.
+
+## Deployment
+
+Every push to `main` runs the tests and the build, then publishes to GitHub Pages
+(`.github/workflows/deploy.yml`). Pull requests are tested but not published.

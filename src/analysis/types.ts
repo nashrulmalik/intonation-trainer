@@ -20,3 +20,6 @@ export interface Clip {
   samples: Float32Array;
   sampleRate: number;
 }
+
+/** One value per analysis frame; null where speech is unvoiced or unclear. */
+export type Contour = (number | null)[];
